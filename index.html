@@ -105,6 +105,19 @@ dialog{background:#101a16;color:white;max-width:none;max-height:none;width:100%;
 <div><div class="stats"><div><b>335 m</b>Miletičova transit stop</div><div><b>517 m</b>D1 carriageway centreline</div></div>
 <div aria-live="polite"><span class="sum">90</span><span id="radius">places within 800 m</span></div><div id="places"></div></div></div>
 <p class="notes">Straight-line distances from the centre of Jarabinky. The D1 figure measures proximity to the road, not the access ramp. The 800 m count includes the inner 400 m. Map points may include private or duplicate listings. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ODbL 1.0</p></section>
+<style>
+#future{width:89%;max-width:1600px;margin:0 auto;padding:clamp(36px,6vw,92px) 0}
+#future h2{margin:12px 0 28px}
+#future button{position:relative;width:100%;display:block;padding:0;cursor:zoom-in}
+#future img{display:block;width:100%;height:auto}
+#future span{position:absolute;bottom:12px;right:12px;background:var(--ink);color:white;border-radius:32px;padding:9px 16px;font:14px Arial}
+#future p{font-size:15px;margin-top:14px}
+@media(max-width:600px){#future span{position:static;display:block;margin:10px auto 0;width:fit-content}}
+</style>
+<section id="future"><small>Future growth &amp; development</small>
+<h2>A possible future for <i>Nivy.</i></h2>
+<button id="growthView" aria-label="Enlarge the future development illustration"><img width=3200 height=1584 loading="lazy" src="nivy-future.png" alt="Jarabinky highlighted in teal among potential new streets, buildings and green spaces near the harbour"><span>Enlarge &#8599;</span></button>
+<p>Jarabinky is highlighted in teal. The surrounding development is a concept and may change.</p></section>
 <dialog id="atlas" aria-label="Neighbourhood map"><div class="tools"><a download="Jarabinky-map.png">Download map ↓</a><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button aria-label="Close map">×</button></div><div id="sheet"><img lang="sk" alt="Doprava a občianska vybavenosť v okolí Jarabiniek, hmotová schéma a počty služieb"></div></dialog>
 <script>
 (()=>{
@@ -112,7 +125,19 @@ const root=document.querySelector('#near'),a=document.querySelector('#atlas'),sh
 map.src='Jarabinky-map.png';img.src=map.src;a.querySelector('a').href=map.src;
 let z=1;
 function scale(n){const x=(sheet.scrollLeft+sheet.clientWidth/2)/img.offsetWidth,y=(sheet.scrollTop+sheet.clientHeight/2)/img.offsetHeight;z=Math.min(12,Math.max(1,n));img.style.width=z*100+'%';sheet.scrollLeft=x*img.offsetWidth-sheet.clientWidth/2;sheet.scrollTop=y*img.offsetHeight-sheet.clientHeight/2}
-root.querySelector('#chartMap').onclick=()=>{a.showModal();document.body.style.overflow='hidden';img.style.width='100%';z=1;sheet.scrollTo(0,0);if(innerWidth<800){scale(3);sheet.scrollLeft=img.offsetWidth*.394-sheet.clientWidth/2;sheet.scrollTop=img.offsetHeight*.516-sheet.clientHeight/2}};
+const growth=document.getElementById('growthView');
+function openSheet(source, label, zoom, x, y){
+ img.src=source.src;img.alt=source.alt;img.lang=source.lang||'en';
+ a.setAttribute('aria-label',label);
+ const link=a.querySelector('a');
+ link.href=source.src;link.download=source.src.split('/').pop();link.textContent='Download '+label+' ↓';
+ controls[2].setAttribute('aria-label','Close '+label);
+ a.showModal();document.body.style.overflow='hidden';img.style.width='100%';z=1;sheet.scrollTo(0,0);
+ const frame=()=>{if(innerWidth<800&&a.open&&img.src===source.src){scale(zoom);sheet.scrollLeft=img.offsetWidth*x-sheet.clientWidth/2;sheet.scrollTop=img.offsetHeight*y-sheet.clientHeight/2}};
+ if(img.complete)frame();else img.onload=frame;
+}
+root.querySelector('#chartMap').onclick=()=>openSheet(map,'map',3,.394,.516);
+growth.onclick=()=>openSheet(growth.querySelector('img'),'image',2,.47,.5);
 controls[0].onclick=()=>scale(z/1.6);controls[1].onclick=()=>scale(z*1.6);controls[2].onclick=()=>a.close();a.onclose=()=>document.body.style.overflow='';
 const points=[['Food & dining','bf621c',27,57],['Healthcare','08716b',4,14],['Schools & libraries','345e9a',0,8],['Banks & ATMs','775d98',4,7],['Book exchanges','7b9625',0,2],['Culture','b94379',1,1],['Bars & pubs','80523b',1,1]];
 function update(i){btn.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));root.classList.toggle('tight',!i);root.querySelector('.sum').textContent=points.reduce((s,p)=>s+p[2+i],0);root.querySelector('#radius').textContent='places within '+(i?800:400)+' m';root.querySelector('#places').innerHTML=points.map(p=>'<div><i style="background:#'+p[1]+'"></i>'+p[0]+'<b>'+p[2+i]+'</b></div>').join('')}
