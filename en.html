@@ -182,7 +182,14 @@ function update(i){btn.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));root
 btn.forEach((b,i)=>b.onclick=()=>update(i));update(1)
 })()
 </script><section class="split" id="parking"><div class="copy"><small>04 &nbsp; / &nbsp; Underground parking</small><h2>A place for <i>your car.</i></h2><p>One dedicated underground parking space on level −1 is included in the rent.</p></div><img data-i="13"></section>
-<section class="split"><div><small>05 &nbsp; / &nbsp; Rental details</small><h3>Before you <i>move in.</i></h3></div><div><details open><summary>Monthly costs</summary><p>Rent and utilities are still being confirmed. Parking is included. A breakdown of recurring costs and the deposit will be provided before you sign.</p></details><details><summary>Furniture and equipment</summary><p>The studio is fully furnished, with a fitted kitchen, dining table, bed, TV, work desk, wardrobes and balcony furniture. It also has air conditioning and a bathroom with a bathtub.</p></details></div></section></main>
+<section class="split"><div><small>05 &nbsp; / &nbsp; Rental details</small><h3>Before you <i>move in.</i></h3></div><div><details id="areas"><summary>Room areas</summary><div class="sizes"><p>Approximate areas from the floor plan</p><dl><div><dt>Open-plan living, kitchen and sleeping area</dt><dd>≈ 28.3 m²</dd></div><div><dt>Entrance hall</dt><dd>≈ 7.1 m²</dd></div><div><dt>Bathroom with WC</dt><dd>≈ 6.1 m²</dd></div><div><dt>Total interior</dt><dd>41.51 m²</dd></div><div><dt>Balcony</dt><dd>5.95 m²</dd></div><div><dt>Cellar</dt><dd>2.39 m²</dd></div><div><dt>Total area</dt><dd>49.85 m²</dd></div></dl><p>The parking space is excluded from the total area.</p></div></details><details open><summary>Monthly costs</summary><p>Rent and utilities are still being confirmed. Parking is included. A breakdown of recurring costs and the deposit will be provided before you sign.</p></details><details><summary>Furniture and equipment</summary><p>The studio is fully furnished, with a fitted kitchen, dining table, bed, TV, work desk, wardrobes and balcony furniture. It also has air conditioning and a bathroom with a bathtub.</p></details></div></section></main><style>
+#areas .sizes p{font-size:14px;line-height:1.45;color:#50645a;margin:15px 0}
+#areas dl{margin:0;font-size:clamp(15px,1.15vw,18px);font-variant-numeric:tabular-nums}
+#areas dl div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #20352c20}
+#areas dd{margin:0;white-space:nowrap}
+#areas dl div:nth-child(4),#areas dl div:last-child{font-weight:600}
+#areas dl div:last-child{border-top:1px solid currentColor;border-bottom:0;font-size:1.12em}
+</style>
 <footer><span>Jarabinky &nbsp; / &nbsp; Bratislava</span><a href="#top">Back to top ↑</a></footer>
 <dialog id="viewer" aria-label="Photo viewer"><div class="row"><span id="caption" aria-live="polite"></span><button class="round" data-step="-1" aria-label="Previous">←</button><button class="round" data-step="1" aria-label="Next">→</button><button class="round" id="close" aria-label="Close">×</button></div><img id="large" alt=""></dialog>
 <script>
