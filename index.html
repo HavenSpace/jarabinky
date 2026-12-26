@@ -66,7 +66,7 @@ dialog{background:#101a16;color:white;max-width:none;max-height:none;width:100%;
 </style><div id="top"></div><div id="journey"><div id="sky"><header id="cover"><img id="hero" fetchpriority="high" src="studio.webp" alt=""><nav><a class="logo" href="#top"><svg width="37" height="36" viewBox="0 0 38 36" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 33V10L13 4V33H2M13 10L24 4V33H13M24 10L35 4V33H24"/></svg>Jarabinky</a><div class="links" id="links"><a href="#studio">Studio</a><a href="#plan">Floor plan</a><a href="#nivy">Neighbourhood</a><a href="#parking">Parking</a></div><button class="pill" data-open="0">Gallery <span>↗</span></button><button id="menu" aria-label="Toggle navigation" aria-expanded="false">☰</button></nav>
 <div class="intro"><div class="tag">Bratislava &nbsp; / &nbsp; For rent</div><h1>Nivy <i>Studio</i></h1><div class="total">49.85 m² total <span class="sep"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 18V7h3a3 3 0 0 1 0 6h-3"/></svg>Parking included</div></div><div class="controls"><button class="row" id="watch"><span class="round">&#9654;</span>Play film</button><div class="row"><div class="counter"><b id="num">01</b><i class="rule"><b id="progress"></b></i><span>12</span></div><button class="round" aria-label="Previous photograph" data-step="-1">←</button><button class="round" aria-label="Next photograph" data-step="1">→</button></div></div></header>
 <div id="cinema" inert><canvas aria-hidden="true"></canvas><video muted playsinline preload="none" aria-label="Aerial approach from Bratislava to Jarabinky"></video>
-<div><button id="pauseFilm">Pause</button><a href="#studio">Skip to studio &darr;</a></div></div></div></div>
+<div><button id="pauseFilm">Play</button><a href="#studio">Skip to studio &darr;</a></div></div></div></div>
 <style>
 #journey{height:450svh}
 #sky{position:sticky;top:0;height:100svh}
@@ -75,6 +75,14 @@ dialog{background:#101a16;color:white;max-width:none;max-height:none;width:100%;
 #cinema video{opacity:0}
 #cinema.native video{opacity:1}
 @media(orientation:portrait){#cinema button,#cinema a{border:1px solid #e8dfc250;background:#10201996;color:#fffaf0;letter-spacing:.025em}}
+@media(orientation:portrait){
+ #sky #cover>:not(#hero),#sky #cover:after{opacity:var(--details,1)}
+ #cinema:before{content:"";position:absolute;inset:-32px;background:linear-gradient(#fff9ee66,#fff9ee66),url(studio.webp) center/cover;filter:blur(16px);opacity:.91}
+ #cinema canvas,#cinema video{clip-path:inset(var(--y,32%) var(--x,5%) round var(--r,28px))}
+ #cinema:after{content:"";position:absolute;pointer-events:none;inset:var(--y,32%) var(--x,5%);border-radius:var(--r,28px);box-shadow:0 14px 36px #17291e33,inset 0 0 0 1px #ffffff94;opacity:var(--edge,1)}
+ #cinema>div{z-index:2}
+ #sky #cinema button,#sky #cinema a{background:#18332ce0;color:#fffcf4;border:1px solid #ffffff70}
+}
 #cinema.visible{opacity:1;pointer-events:auto}
 #cinema>div{position:absolute;bottom:7%;left:5%;right:5%;display:flex;justify-content:space-between}
 #cinema button,#cinema a{background:#102019b8;color:white;border-radius:30px;padding:12px 20px;font:14px Arial}
@@ -199,6 +207,18 @@ function requestSheet(k){
   if(key===layout&&cache.has(k))cache.set(k,image);
  }).catch(()=>{}).finally(()=>{pending--;schedule()});
 }
+// Match the expanding central image in the 540 x 1080 portrait render.
+function windowAt(t){
+ if(layout!=='tall')return;
+ const u=clamp((t-.10)/.76),ease=(1-Math.cos(Math.PI*u))/2;
+ const rim=1-ease;
+ const visible=(420+660*ease)/1080*Math.max(1,2*sky.clientWidth/sky.clientHeight);
+ const y=Math.max(0,(1-visible)*50+rim*1.6);
+ box.style.setProperty('--y',y+'%');
+ box.style.setProperty('--x',rim*4.5+'%');
+ box.style.setProperty('--r',rim*30+'px');
+ box.style.setProperty('--edge',rim);
+}
 function draw(t){
  const tall=layout==='tall',i=Math.round(t*(groups*6-1)),k=Math.floor(i/6);
  if(i!==previous)direction=Math.sign(i-previous);
@@ -209,6 +229,7 @@ function draw(t){
  const full=cache.get(k),sheet=full||preview;
  if(!sheet)return false;
  const j=full?i%6:Math.round(t*(tall?59:23)),cols=full?3:tall?10:6;
+ windowAt(tall?(full?i/180:j/60):t);
  const key=full?'f'+i:'p'+j;
  if(key===painted)return true;
  const w=sheet.naturalWidth/cols,h=sheet.naturalHeight/(full?2:tall?6:4);
@@ -220,6 +241,7 @@ function draw(t){
 }
 function reveal(alpha){
  box.style.opacity=alpha;
+ cover.style.setProperty('--details',1-alpha);
  box.classList.toggle('visible',alpha>=.5);
  box.inert=alpha<.5;cover.inert=!box.inert;
 }
@@ -242,7 +264,12 @@ function finish(){
 function render(now){
  frame=0;
  if(manual){
-  if(native){reveal(1);return}
+  if(native){
+   windowAt(film.currentTime/10);
+   reveal(1);
+   if(!film.paused&&layout==='tall')schedule();
+   return;
+  }
   const t=paused?offset:offset+(now-clock)/10000;
   if(t>=1){finish();return}
   if(draw(t))reveal(1);
@@ -253,7 +280,7 @@ function render(now){
  goal=position();
  const dt=Math.min(90,now-last);last=now;
  const delta=goal-progress;
- const step=Math.min(1-Math.exp(-dt/45),dt/460/Math.max(.001,Math.abs(delta)));
+ const step=Math.min(1-Math.exp(-dt/45),dt/400/Math.max(.001,Math.abs(delta)));
  progress=Math.abs(delta)<.001?goal:progress+delta*step;
  if(progress!==goal)schedule();
  photo(progress>=.5);
@@ -276,6 +303,7 @@ film.onplaying=()=>{
  if(!manual){film.pause();return}
  native=true;box.classList.add('native');schedule()
 };
+film.onseeked=schedule;
 film.onended=()=>{if(manual)finish()};
 film.onerror=()=>{native=false;box.classList.remove('native');schedule()};
 $('watch').onclick=()=>play(0);
