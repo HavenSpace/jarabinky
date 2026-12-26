@@ -113,7 +113,7 @@ dialog{background:#101a16;color:white;max-width:none;max-height:none;width:100%;
 #sheet img{width:100%;height:auto;max-height:none;cursor:default}
 @media(max-width:900px){#near .grid{grid-template-columns:1fr}#near .head{display:block}#near{padding:0 6% 52px}#near .stats{justify-content:space-between}#near .stats b,#near .sum{font-size:39px}#chartMap span{font-size:12px;padding:7px 12px;bottom:7px;right:7px}}
 </style><section id="near"><div class="head"><h3>What’s <i>nearby?</i></h3><div class="choice" aria-label="Distance from Jarabinky"><button aria-pressed="false">400 m</button><button aria-pressed="true">800 m</button></div></div>
-<div class="grid"><button id="chartMap"><img alt="Jarabinky, Miletičova and surrounding services"><span>Full map ↗</span></button>
+<div class="grid"><button id="chartMap" aria-label="Enlarge neighbourhood map"><img alt="Jarabinky, Miletičova and surrounding services"><span>Full map ↗</span></button>
 <div><div class="stats"><div><b>335 m</b>Miletičova transit stop</div><div><b>517 m</b>D1 carriageway centreline</div></div>
 <div aria-live="polite"><span class="sum">90</span><span id="radius">places within 800 m</span></div><div id="places"></div></div></div>
 <p class="notes">Straight-line distances from the centre of Jarabinky. The D1 figure measures proximity to the road, not the access ramp. The 800 m count includes the inner 400 m. Map points may include private or duplicate listings. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ODbL 1.0</p></section>
@@ -126,6 +126,10 @@ dialog{background:#101a16;color:white;max-width:none;max-height:none;width:100%;
 #future p{font-size:clamp(16px,1.3vw,20px);max-width:72ch;line-height:1.55;margin-top:18px}
 @media(max-width:600px){#future span{position:static;display:block;margin:10px auto 0;width:fit-content}}
 </style>
+<style>@media(max-width:850px){
+ .photo:after,#chartMap:after,#future #growthView:after{content:'';position:absolute;right:12px;bottom:12px;display:block;width:34px;height:34px;border-radius:50%;box-sizing:border-box;border:1px solid #ffffff63;box-shadow:0 2px 8px #13231c25;background:#102720bf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 10V4h6 M14 4h6v6 M20 14v6h-6 M10 20H4v-6'/%3E%3C/svg%3E") center/18px no-repeat;pointer-events:none}
+ #chartMap span,#future #growthView span{display:none}
+ }</style>
 <section id="future"><small>Mlynské nivy &nbsp; / &nbsp; Urban plan approved</small>
 <h2>A new neighbourhood <i>takes shape.</i></h2>
 <button id="growthView" aria-label="Enlarge the future development illustration"><img width=3200 height=1584 loading="lazy" src="nivy-future.png" alt="Jarabinky highlighted in teal among planned streets, buildings and green spaces near the harbour"><span>Enlarge &#8599;</span></button>
