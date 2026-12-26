@@ -175,38 +175,43 @@ let layout,preview,cache=new Map(),painted='',pending=0,frame=0,last=0;
 let manual=false,paused=false,native=false,clock=0,offset=0,origin=0,second=false;
 let progress=position(),goal=progress;
 function schedule(){if(!frame)frame=requestAnimationFrame(render)}
+let direction=1,previous=0,base,groups;
+const network=navigator.connection;
+const limited=()=>network?.saveData||['slow-2g','2g'].includes(network?.effectiveType);
 function prepare(){
  const next=sky.clientHeight>sky.clientWidth?'tall':'wide';
  if(layout===next)return;
  layout=next;preview=null;painted='';cache.clear();
+ base=next==='tall'?'approach/tall':'air/wide';
+ groups=next==='tall'?30:20;
  const image=new Image();
- image.onload=()=>{if(layout===next){preview=image;schedule()}};
- image.src='air/'+layout+'.webp';
+ image.fetchPriority='high';
+ image.onload=image.onerror=()=>{if(layout===next){preview=image.naturalWidth?image:null;requestSheet(0);schedule()}};
+ image.src=base+'.webp';
 }
 function requestSheet(k){
- if(k<0||k>=20||cache.has(k)||pending>=2)return;
+ if(k<0||k>=groups||cache.has(k)||pending>=2||limited()&&preview)return;
  const image=new Image(),key=layout;
  pending++;cache.set(k,null);
- image.onload=image.onerror=()=>{
-  pending--;
-  if(key===layout&&image.naturalWidth)cache.set(k,image);
-  schedule();
- };
- image.src='air/'+key+k+'.webp';
+ image.src=base+k+'.webp';
+ image.decode().then(()=>{
+  if(key===layout&&cache.has(k))cache.set(k,image);
+ }).catch(()=>{}).finally(()=>{pending--;schedule()});
 }
 function draw(t){
- const i=Math.round(t*119),k=Math.floor(i/6);
- for(const n of cache.keys())if(Math.abs(n-k)>2)cache.delete(n);
+ const tall=layout==='tall',i=Math.round(t*(groups*6-1)),k=Math.floor(i/6);
+ if(i!==previous)direction=Math.sign(i-previous);
+ previous=i;
+ for(const n of cache.keys())if(Math.abs(n-k)>1)cache.delete(n);
  requestSheet(k);
- const full=cache.get(k);
- if(full)requestSheet(k+(goal<progress?-1:1));
- const sheet=full||preview;
+ if(!network?.saveData&&network?.effectiveType!=='3g')requestSheet(k+direction);
+ const full=cache.get(k),sheet=full||preview;
  if(!sheet)return false;
- const j=full?i%6:Math.round(t*23),cols=full?3:6;
+ const j=full?i%6:Math.round(t*(tall?59:23)),cols=full?3:tall?10:6;
  const key=full?'f'+i:'p'+j;
  if(key===painted)return true;
- const w=sheet.naturalWidth/cols,h=sheet.naturalHeight/(full?2:4);
- const cw=layout==='tall'?504:960,ch=layout==='tall'?896:540;
+ const w=sheet.naturalWidth/cols,h=sheet.naturalHeight/(full?2:tall?6:4);
+ const cw=tall?432:960,ch=tall?864:540;
  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
  ctx.drawImage(sheet,(j%cols)*w,Math.floor(j/cols)*h,w,h,0,0,cw,ch);
  painted=key;
@@ -246,7 +251,9 @@ function render(now){
  if(reduced){reveal(0);return}
  goal=position();
  const dt=Math.min(90,now-last);last=now;
- progress+=Math.sign(goal-progress)*Math.min(Math.abs(goal-progress),Math.max(.003,dt/480));
+ const delta=goal-progress;
+ const step=Math.min(1-Math.exp(-dt/45),dt/460/Math.max(.001,Math.abs(delta)));
+ progress=Math.abs(delta)<.001?goal:progress+delta*step;
  if(progress!==goal)schedule();
  photo(progress>=.5);
  const alpha=Math.min(1,progress/.12,(1-progress)/.12);
@@ -258,7 +265,7 @@ function play(t){
  prepare();manual=true;paused=false;origin=scrollY;offset=t;clock=performance.now();
  toggle.textContent='Pause';schedule();
  film.muted=true;
- const url=layout==='tall'?'city-phone.mp4':'city.mp4';
+ const url=layout==='tall'?'approach/portrait.mp4':'city.mp4';
  if(film.getAttribute('src')!==url)film.src=url;
  const seek=()=>{if(manual)film.currentTime=t*film.duration};
  if(film.readyState)seek();else film.onloadedmetadata=seek;
